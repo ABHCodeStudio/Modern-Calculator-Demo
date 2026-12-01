@@ -1,0 +1,228 @@
+/* ============================================================
+   Modern Calculator — style.css
+   Glassmorphism panel, gradient keys, ripple + pop animations,
+   dark & light themes via CSS variables.
+   ============================================================ */
+
+/* ---------- theme variables ---------- */
+:root{
+  --bg:#0b0d14;
+  --panel:rgba(255,255,255,.06);
+  --panel-border:rgba(255,255,255,.12);
+  --glass-shadow:0 30px 60px rgba(0,0,0,.45);
+  --text:#eef0f7;
+  --muted:#8b93a9;
+  --display-bg:rgba(0,0,0,.28);
+  --num-bg:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.035));
+  --num-border:rgba(255,255,255,.09);
+  --fn-bg:linear-gradient(180deg,rgba(129,140,180,.22),rgba(129,140,180,.08));
+  --fn-border:rgba(148,163,184,.22);
+  --fn-color:#c7d2fe;
+  --clear-bg:rgba(244,63,94,.14);
+  --clear-border:rgba(244,63,94,.3);
+  --clear-color:#fda4af;
+  --op-bg:linear-gradient(135deg,#6366f1,#8b5cf6);
+  --eq-bg:linear-gradient(135deg,#d946ef,#6366f1);
+  --key-shadow:0 10px 22px rgba(0,0,0,.28);
+  --op-glow:0 8px 22px rgba(99,102,241,.4);
+  --ripple:rgba(255,255,255,.35);
+  --blob-opacity:.55;
+}
+[data-theme="light"]{
+  --bg:#e9edf5;
+  --panel:rgba(255,255,255,.7);
+  --panel-border:rgba(255,255,255,.85);
+  --glass-shadow:0 30px 60px rgba(79,70,229,.18);
+  --text:#1d2433;
+  --muted:#5b6478;
+  --display-bg:rgba(15,23,42,.05);
+  --num-bg:linear-gradient(180deg,#ffffff,#eef1f8);
+  --num-border:rgba(15,23,42,.08);
+  --fn-bg:linear-gradient(180deg,#e9edf5,#dde3ef);
+  --fn-border:rgba(15,23,42,.1);
+  --fn-color:#4356c9;
+  --clear-bg:rgba(244,63,94,.12);
+  --clear-border:rgba(244,63,94,.25);
+  --clear-color:#e11d48;
+  --key-shadow:0 10px 22px rgba(15,23,42,.08);
+  --op-glow:0 8px 22px rgba(99,102,241,.3);
+  --ripple:rgba(99,102,241,.25);
+  --blob-opacity:.35;
+}
+
+/* ---------- base ---------- */
+*{box-sizing:border-box}
+body{
+  margin:0; min-height:100vh; min-height:100dvh;
+  display:grid; place-items:center; padding:24px 16px;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:var(--bg); color:var(--text);
+  transition:background .3s ease, color .3s ease;
+}
+:focus-visible{outline:2px solid #8b5cf6; outline-offset:2px}
+.hidden{display:none !important}
+
+/* ---------- background blobs ---------- */
+.blob{
+  position:fixed; border-radius:50%; filter:blur(90px);
+  opacity:var(--blob-opacity); z-index:-1; pointer-events:none;
+}
+.b1{width:420px;height:420px;background:#6366f1;top:-120px;left:-100px;animation:float1 14s ease-in-out infinite alternate}
+.b2{width:380px;height:380px;background:#d946ef;bottom:-120px;right:-80px;animation:float2 16s ease-in-out infinite alternate}
+.b3{width:260px;height:260px;background:#22d3ee;top:18%;right:12%;animation:float1 18s ease-in-out infinite alternate-reverse}
+@keyframes float1{to{transform:translate(40px,50px) scale(1.08)}}
+@keyframes float2{to{transform:translate(-50px,-40px) scale(1.1)}}
+
+/* ---------- layout wrapper ---------- */
+.wrap{position:relative; width:min(92vw,360px)}
+
+/* ---------- calculator body ---------- */
+.calculator{
+  background:var(--panel);
+  border:1px solid var(--panel-border);
+  border-radius:28px;
+  padding:18px 16px 16px;
+  backdrop-filter:blur(18px) saturate(1.4);
+  -webkit-backdrop-filter:blur(18px) saturate(1.4);
+  box-shadow:var(--glass-shadow), inset 0 1px 0 rgba(255,255,255,.08);
+  user-select:none; -webkit-user-select:none;
+}
+.calc-top{
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom:12px;
+}
+.calc-name{
+  font-size:12px; font-weight:700; letter-spacing:1.5px;
+  text-transform:uppercase; color:var(--muted);
+}
+.icon-btn{
+  width:38px; height:38px; border-radius:50%;
+  display:grid; place-items:center; font-size:16px;
+  background:rgba(128,140,170,.14); color:var(--text);
+  border:1px solid var(--panel-border); cursor:pointer;
+  transition:transform .12s ease, background .15s ease;
+}
+.icon-btn:hover{transform:translateY(-1px); background:rgba(128,140,170,.24)}
+.icon-btn.active{background:rgba(99,102,241,.28)}
+
+/* ---------- display ---------- */
+.display{
+  display:flex; flex-direction:column; justify-content:flex-end; gap:2px;
+  min-height:118px; padding:14px 16px;
+  background:var(--display-bg);
+  border:1px solid var(--panel-border);
+  border-radius:18px; margin-bottom:16px;
+  overflow:hidden;
+}
+.expression{
+  color:var(--muted); font-size:15px; min-height:20px;
+  text-align:right; white-space:nowrap; overflow:hidden;
+}
+.result{
+  font-size:3rem; font-weight:600; line-height:1.15; letter-spacing:.5px;
+  text-align:right; white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+  transform-origin:right bottom;
+}
+.result.error{color:#fb7185}
+.result.pop{animation:pop .28s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{0%{transform:scale(.85)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+
+/* ---------- keypad ---------- */
+.keys{display:grid; grid-template-columns:repeat(4,1fr); gap:10px}
+.key{
+  position:relative; overflow:hidden;
+  height:clamp(54px, 12.5vw, 64px);
+  border-radius:16px; cursor:pointer;
+  font:600 20px/1 inherit; font-family:inherit;
+  color:var(--text);
+  background:var(--num-bg); border:1px solid var(--num-border);
+  box-shadow:var(--key-shadow);
+  transition:transform .08s ease, filter .15s ease;
+  touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+}
+.key.num{font-size:20px}
+.key.fn{font-size:17px; color:var(--fn-color); background:var(--fn-bg); border-color:var(--fn-border)}
+.key.clear{color:var(--clear-color); background:var(--clear-bg); border-color:var(--clear-border)}
+.key.op,.key.equals{
+  font-size:22px; color:#fff;
+  background:var(--op-bg); border-color:rgba(255,255,255,.18);
+  box-shadow:var(--op-glow);
+}
+.key.equals{font-size:24px; background:var(--eq-bg)}
+.key.op.active{
+  filter:brightness(1.25);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.4), var(--op-glow);
+}
+.key:active,.key.pressed{transform:scale(.92); filter:brightness(1.15)}
+@media (hover:hover){
+  .key:hover{filter:brightness(1.15); transform:translateY(-1px)}
+  .key.op:hover,.key.equals:hover{filter:brightness(1.12)}
+}
+
+/* ---------- ripple ---------- */
+.ripple{
+  position:absolute; border-radius:50%; pointer-events:none;
+  background:var(--ripple);
+  transform:scale(0); opacity:.8;
+  animation:ripple .55s ease-out forwards;
+}
+@keyframes ripple{to{transform:scale(2.6); opacity:0}}
+
+/* ---------- history panel ---------- */
+.history{
+  position:absolute; z-index:30;
+  top:60px; left:10px; right:10px;
+  background:var(--panel);
+  border:1px solid var(--panel-border); border-radius:20px;
+  padding:12px; max-height:300px; overflow-y:auto;
+  backdrop-filter:blur(18px) saturate(1.4);
+  -webkit-backdrop-filter:blur(18px) saturate(1.4);
+  box-shadow:var(--glass-shadow);
+  animation:slideIn .18s ease;
+}
+@keyframes slideIn{from{opacity:0; transform:translateY(-8px)}}
+.history-head{display:flex; justify-content:space-between; align-items:center; margin:2px 4px 8px}
+.history-head h2{margin:0; font-size:13px; letter-spacing:1px; text-transform:uppercase; color:var(--muted)}
+.text-btn{
+  background:none; border:0; cursor:pointer;
+  color:var(--clear-color); font:600 12.5px inherit; font-family:inherit;
+  padding:4px 8px; border-radius:8px;
+}
+.text-btn:hover{background:rgba(244,63,94,.1)}
+#historyList{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:4px}
+#historyList li{
+  display:flex; justify-content:space-between; align-items:baseline; gap:12px;
+  padding:9px 12px; border-radius:12px; cursor:pointer;
+}
+@media (hover:hover){ #historyList li:hover{background:rgba(128,140,170,.14)} }
+.h-expr{color:var(--muted); font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.h-res{font-weight:700; font-size:14.5px; white-space:nowrap; font-variant-numeric:tabular-nums}
+.history-empty{color:var(--muted); text-align:center; font-size:13px; margin:14px 0 8px}
+
+@media (min-width:780px){
+  .history{left:calc(100% + 16px); right:auto; top:0; width:250px}
+}
+
+/* ---------- keyboard hint ---------- */
+.kbd-hint{margin:14px 4px 0; text-align:center; color:var(--muted); font-size:12px}
+kbd{
+  background:rgba(128,140,170,.15); border:1px solid var(--panel-border);
+  border-radius:6px; padding:1px 6px; font:11px inherit; font-family:inherit;
+}
+
+/* ---------- small screens ---------- */
+@media (max-width:420px){
+  .calculator{padding:14px 12px 12px}
+  .keys{gap:8px}
+  .display{min-height:104px}
+}
+
+/* ---------- accessibility: reduced motion ---------- */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;
+  }
+}
