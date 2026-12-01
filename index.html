@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Modern Calculator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- decorative blurred background blobs -->
+  <span class="blob b1" aria-hidden="true"></span>
+  <span class="blob b2" aria-hidden="true"></span>
+  <span class="blob b3" aria-hidden="true"></span>
+
+  <div class="wrap">
+    <main class="calculator" aria-label="Calculator">
+
+      <header class="calc-top">
+        <button type="button" class="icon-btn" id="historyBtn" aria-label="History">🕘</button>
+        <span class="calc-name">Calculator</span>
+        <button type="button" class="icon-btn" id="themeBtn" aria-label="Toggle theme">☀️</button>
+      </header>
+
+      <section class="display" aria-live="polite">
+        <div class="expression" id="expression">&nbsp;</div>
+        <div class="result" id="result">0</div>
+      </section>
+
+      <section class="keys" id="keys" aria-label="Keypad">
+        <button type="button" class="key fn clear"  data-action="clear" aria-label="All clear">AC</button>
+        <button type="button" class="key fn"        data-action="back" aria-label="Backspace">⌫</button>
+        <button type="button" class="key fn"        data-action="percent" aria-label="Percent">%</button>
+        <button type="button" class="key op"        data-action="op" data-op="÷" aria-label="Divide">÷</button>
+
+        <button type="button" class="key num" data-key="7">7</button>
+        <button type="button" class="key num" data-key="8">8</button>
+        <button type="button" class="key num" data-key="9">9</button>
+        <button type="button" class="key op"  data-action="op" data-op="×" aria-label="Multiply">×</button>
+
+        <button type="button" class="key num" data-key="4">4</button>
+        <button type="button" class="key num" data-key="5">5</button>
+        <button type="button" class="key num" data-key="6">6</button>
+        <button type="button" class="key op"  data-action="op" data-op="−" aria-label="Subtract">−</button>
+
+        <button type="button" class="key num" data-key="1">1</button>
+        <button type="button" class="key num" data-key="2">2</button>
+        <button type="button" class="key num" data-key="3">3</button>
+        <button type="button" class="key op"  data-action="op" data-op="+" aria-label="Add">+</button>
+
+        <button type="button" class="key fn"  data-action="sign" aria-label="Toggle sign">±</button>
+        <button type="button" class="key num" data-key="0">0</button>
+        <button type="button" class="key num" data-key=".">.</button>
+        <button type="button" class="key equals" data-action="equals" aria-label="Equals">=</button>
+      </section>
+
+      <!-- history overlay (opens next to the calculator on wide screens) -->
+      <aside class="history hidden" id="historyPanel" aria-label="Calculation history">
+        <div class="history-head">
+          <h2>History</h2>
+          <button type="button" class="text-btn" id="clearHistory">Clear</button>
+        </div>
+        <ul id="historyList"></ul>
+        <p class="history-empty" id="historyEmpty">No calculations yet</p>
+      </aside>
+
+    </main>
+
+    <p class="kbd-hint">
+      <kbd>0–9</kbd> <kbd>+ − × ÷</kbd> <kbd>%</kbd> <kbd>Enter</kbd> equals
+      <kbd>⌫</kbd> delete <kbd>Esc</kbd> clear
+    </p>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
